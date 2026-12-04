@@ -134,7 +134,7 @@ psql "postgresql://petstore:4aAUfBjDACcdZxNwJgJ6@localhost:5432/petstore"
 
 All routes below `/api` are protected by [chubbyphp/chubbyphp-oidc][20], only `/ping` and `/openapi` are public.
 The keycloak container acts as the identity provider,
-the realm `petstore` gets imported from `docker/development/keycloak/import/petstore-realm.json` on startup
+the realm `petstore` gets imported from `docker/keycloak/import/petstore-realm.json` on startup
 (delete and recreate the keycloak container to reimport after changes) and contains two users:
 
 * `john.doe` (password: `johndoe1234`): a regular end user, meant to log in via the browser based frontend
