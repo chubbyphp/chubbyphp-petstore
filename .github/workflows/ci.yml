@@ -15,7 +15,7 @@ jobs:
       - name: blacksmith docker
         uses: useblacksmith/setup-docker-builder@v2
         with:
-          cache-key: docker/production/php/Dockerfile
+          cache-key: docker/php/Dockerfile
       - name: docker build / start
         env:
           DOCKER_BUILDKIT: 1
@@ -50,7 +50,7 @@ jobs:
       # claim is fixed via KC_HOSTNAME to the docker bridge gateway (172.17.0.1), which is reachable from within the
       # ci container
       - name: keycloak start
-        run: docker container run -d --name keycloak -p 8080:8080 -v ${GITHUB_WORKSPACE}/docker/development/keycloak/import:/opt/keycloak/data/import -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=TCUJyCbLtLbBc4eXYYzD9ecm -e KC_HOSTNAME=http://172.17.0.1:8080 quay.io/keycloak/keycloak:26.8 start-dev --import-realm
+        run: docker container run -d --name keycloak -p 8080:8080 -v ${GITHUB_WORKSPACE}/docker/keycloak/import:/opt/keycloak/data/import -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=TCUJyCbLtLbBc4eXYYzD9ecm -e KC_HOSTNAME=http://172.17.0.1:8080 quay.io/keycloak/keycloak:26.8 start-dev --import-realm
       - name: wait for databases
         run: |
           while ! nc -z localhost 27017; do sleep 0.1; done
@@ -82,7 +82,7 @@ jobs:
       # claim is fixed via KC_HOSTNAME to the docker bridge gateway (172.17.0.1), which is reachable from within the
       # ci container
       - name: keycloak start
-        run: docker container run -d --name keycloak -p 8080:8080 -v ${GITHUB_WORKSPACE}/docker/development/keycloak/import:/opt/keycloak/data/import -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=TCUJyCbLtLbBc4eXYYzD9ecm -e KC_HOSTNAME=http://172.17.0.1:8080 quay.io/keycloak/keycloak:26.8 start-dev --import-realm
+        run: docker container run -d --name keycloak -p 8080:8080 -v ${GITHUB_WORKSPACE}/docker/keycloak/import:/opt/keycloak/data/import -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=TCUJyCbLtLbBc4eXYYzD9ecm -e KC_HOSTNAME=http://172.17.0.1:8080 quay.io/keycloak/keycloak:26.8 start-dev --import-realm
       - name: wait for databases
         run: |
           while ! nc -z localhost 27017; do sleep 0.1; done
@@ -114,7 +114,7 @@ jobs:
       # claim is fixed via KC_HOSTNAME to the docker bridge gateway (172.17.0.1), which is reachable from within the
       # ci container
       - name: keycloak start
-        run: docker container run -d --name keycloak -p 8080:8080 -v ${GITHUB_WORKSPACE}/docker/development/keycloak/import:/opt/keycloak/data/import -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=TCUJyCbLtLbBc4eXYYzD9ecm -e KC_HOSTNAME=http://172.17.0.1:8080 quay.io/keycloak/keycloak:26.8 start-dev --import-realm
+        run: docker container run -d --name keycloak -p 8080:8080 -v ${GITHUB_WORKSPACE}/docker/keycloak/import:/opt/keycloak/data/import -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=TCUJyCbLtLbBc4eXYYzD9ecm -e KC_HOSTNAME=http://172.17.0.1:8080 quay.io/keycloak/keycloak:26.8 start-dev --import-realm
       - name: wait for databases
         run: |
           while ! nc -z localhost 27017; do sleep 0.1; done
@@ -146,7 +146,7 @@ jobs:
       # claim is fixed via KC_HOSTNAME to the docker bridge gateway (172.17.0.1), which is reachable from within the
       # ci container
       - name: keycloak start
-        run: docker container run -d --name keycloak -p 8080:8080 -v ${GITHUB_WORKSPACE}/docker/development/keycloak/import:/opt/keycloak/data/import -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=TCUJyCbLtLbBc4eXYYzD9ecm -e KC_HOSTNAME=http://172.17.0.1:8080 quay.io/keycloak/keycloak:26.8 start-dev --import-realm
+        run: docker container run -d --name keycloak -p 8080:8080 -v ${GITHUB_WORKSPACE}/docker/keycloak/import:/opt/keycloak/data/import -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=TCUJyCbLtLbBc4eXYYzD9ecm -e KC_HOSTNAME=http://172.17.0.1:8080 quay.io/keycloak/keycloak:26.8 start-dev --import-realm
       - name: wait for databases
         run: |
           while ! nc -z localhost 27017; do sleep 0.1; done
