@@ -92,8 +92,15 @@ RUN source ~/.bashrc \
     && mkdir -p "$HOME/.gemini" \
     && mkdir -p "$HOME/.config/antigravity"
 
+# npm runs install scripts only of allowed packages: the harnesses need theirs (native binaries, prebuilt modules),
+# also when they update themselves (a plain `npm install -g`), so the permission goes into npm's global config of the
+# image (not ~/.npmrc, that one is mounted from the host); allow-scripts is a single list, so each harness appends to it
+
+# claude code puts its native binary in place by its postinstall
 RUN source ~/.bashrc \
-    && npm install -g @anthropic-ai/claude-code --allow-scripts=@anthropic-ai/claude-code \
+    && allowed="$(npm config get allow-scripts --location=global)" \
+    && npm config set allow-scripts "${allowed:+$allowed,}@anthropic-ai/claude-code" --location=global \
+    && npm install -g @anthropic-ai/claude-code \
     && mkdir -p "$HOME/.claude"
 
 RUN source ~/.bashrc \
@@ -101,16 +108,22 @@ RUN source ~/.bashrc \
     && mkdir -p "$HOME/.codex"
 
 RUN source ~/.bashrc \
-    && npm install -g @google/gemini-cli --allow-scripts=@github/keytar,node-pty \
+    && allowed="$(npm config get allow-scripts --location=global)" \
+    && npm config set allow-scripts "${allowed:+$allowed,}@github/keytar,node-pty" --location=global \
+    && npm install -g @google/gemini-cli \
     && mkdir -p "$HOME/.gemini"
 
 RUN source ~/.bashrc \
-    && npm install -g opencode-ai@latest --allow-scripts=opencode-ai \
+    && allowed="$(npm config get allow-scripts --location=global)" \
+    && npm config set allow-scripts "${allowed:+$allowed,}opencode-ai" --location=global \
+    && npm install -g opencode-ai@latest \
     && mkdir -p "$HOME/.config/opencode" \
     && mkdir -p "$HOME/.local/share/opencode"
 
 RUN source ~/.bashrc \
-    && npm install -g @earendil-works/pi-coding-agent --allow-scripts=@google/genai,protobufjs \
+    && allowed="$(npm config get allow-scripts --location=global)" \
+    && npm config set allow-scripts "${allowed:+$allowed,}@google/genai,protobufjs" --location=global \
+    && npm install -g @earendil-works/pi-coding-agent \
     && mkdir -p "$HOME/.pi/agent" \
     && pi install git:github.com/huggingface/pi-llama
 
