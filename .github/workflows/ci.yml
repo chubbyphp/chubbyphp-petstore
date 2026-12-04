@@ -15,7 +15,7 @@ jobs:
       - name: blacksmith docker
         uses: useblacksmith/setup-docker-builder@v2
         with:
-          cache-key: docker/production/php/Dockerfile
+          cache-key: docker/php/Dockerfile
       - name: docker build / start
         env:
           DOCKER_BUILDKIT: 1

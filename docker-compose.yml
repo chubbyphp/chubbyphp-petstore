@@ -4,8 +4,9 @@ services:
     container_name: chubbyphp-petstore-php
     hostname: chubbyphp-petstore-php
     build:
-      dockerfile: ./docker/development/php/Dockerfile
+      dockerfile: ./docker/php/Dockerfile
       context: ./
+      target: dev
       args:
         USER_ID: ${USER_ID:-1000}
         GROUP_ID: ${GROUP_ID:-1000}
@@ -98,7 +99,7 @@ services:
     ports:
       - '443:443'
     volumes:
-      - ./docker/development/nginx:/etc/nginx/templates
+      - ./docker/nginx:/etc/nginx/templates
       - ${PWD}/public:/app/public:ro
     depends_on:
       - php

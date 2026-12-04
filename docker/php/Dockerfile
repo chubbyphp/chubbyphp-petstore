@@ -1,4 +1,8 @@
-FROM rockylinux/rockylinux:10.0
+ARG USER_ID=1000
+ARG GROUP_ID=1000
+
+# base: os, user, php, composer
+FROM rockylinux/rockylinux:10.0 AS base
 
 SHELL ["/bin/bash", "-c"]
 
@@ -10,33 +14,23 @@ RUN dnf install -y --nobest \
     git \
     glibc-langpack-de \
     langpacks-de \
-    libatomic \
     nmap-ncat \
     php85-php-ast \
     php85-php-bcmath \
     php85-php-cli \
-    php85-php-devel \
     php85-php-fpm \
     php85-php-intl \
     php85-php-mbstring \
     php85-php-opcache \
     php85-php-pecl-apcu \
-    php85-php-pecl-pcov \
-    php85-php-pecl-xdebug3 \
     php85-php-pecl-zip \
     php85-php-pgsql \
     php85-php-sodium \
     php85-php-xml \
     procps-ng \
-    sudo \
-    supervisor \
-    unzip \
-    vim \
-    zsh
+    unzip
 
-RUN ln -sf /usr/bin/php85 /usr/bin/php \
-    && rm /etc/opt/remi/php85/php.d/15-xdebug.ini \
-    && rm /etc/opt/remi/php85/php.d/40-pcov.ini
+RUN ln -sf /usr/bin/php85 /usr/bin/php
 
 ENV TZ=Europe/Zurich
 
@@ -45,20 +39,44 @@ RUN echo "LANG=de_CH.UTF-8" > /etc/locale.conf \
 
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/bin --filename=composer
 
-COPY docker/production/php/files /
-COPY docker/development/php/files /
+COPY docker/php/files/base /
 
 ARG USER_ID
 ARG GROUP_ID
 
-RUN getent group ${GROUP_ID} >/dev/null || groupadd -g ${GROUP_ID} php \
+RUN mkdir -p /home/php \
+    && (getent group ${GROUP_ID} >/dev/null || groupadd -g ${GROUP_ID} php) \
     && useradd -u ${USER_ID} -g ${GROUP_ID} -s /bin/bash -M php \
-    && chown -Rf php: /home/php \
-    && echo 'php ALL=(ALL) NOPASSWD: ALL' > '/etc/sudoers.d/php'
+    && chown -Rf php: /home/php
 
 USER php
 
 WORKDIR /home/php
+
+# dev: development tooling, node and coding agents, source gets mounted to /app
+FROM base AS dev
+
+USER root
+
+RUN dnf install -y --nobest \
+    libatomic \
+    php85-php-devel \
+    php85-php-pecl-pcov \
+    php85-php-pecl-xdebug3 \
+    sudo \
+    supervisor \
+    vim \
+    zsh
+
+RUN rm /etc/opt/remi/php85/php.d/15-xdebug.ini \
+    && rm /etc/opt/remi/php85/php.d/40-pcov.ini
+
+COPY docker/php/files/dev /
+
+RUN chown -Rf php: /home/php \
+    && echo 'php ALL=(ALL) NOPASSWD: ALL' > '/etc/sudoers.d/php'
+
+USER php
 
 RUN curl -fsSL https://fnm.vercel.app/install | bash -s -- --install-dir "$HOME/.fnm" --skip-shell \
     && source ~/.bashrc \
@@ -99,3 +117,21 @@ RUN source ~/.bashrc \
 WORKDIR /app
 
 CMD /usr/bin/supervisord
+
+# prod: application with production dependencies only (default target)
+FROM base AS prod
+
+ARG USER_ID
+ARG GROUP_ID
+
+COPY --chown=${USER_ID}:${GROUP_ID} bin /app/bin
+COPY --chown=${USER_ID}:${GROUP_ID} config /app/config
+COPY --chown=${USER_ID}:${GROUP_ID} public /app/public
+COPY --chown=${USER_ID}:${GROUP_ID} src /app/src
+COPY --chown=${USER_ID}:${GROUP_ID} composer.json openapi.yml /app/
+
+WORKDIR /app
+
+RUN composer install --no-dev --optimize-autoloader
+
+CMD /opt/remi/php85/root/usr/sbin/php-fpm -c /etc/opt/remi/php85/php-fpm.conf -F

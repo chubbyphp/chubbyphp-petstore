@@ -3,8 +3,9 @@ services:
     container_name: chubbyphp-petstore-php
     hostname: chubbyphp-petstore-php
     build:
-      dockerfile: ./docker/production/php/Dockerfile
+      dockerfile: ./docker/php/Dockerfile
       context: ./
+      target: prod
     environment:
       APP_ENV: prod
   swagger-ui:
@@ -27,7 +28,7 @@ services:
     ports:
       - '443:443'
     volumes:
-      - ./docker/development/nginx:/etc/nginx/templates
+      - ./docker/nginx:/etc/nginx/templates
       - ${PWD}:/app:ro
     depends_on:
       - php
