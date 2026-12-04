@@ -85,7 +85,7 @@ final class AuthHelper
 
     private static function readRealmImport(): array
     {
-        $path = __DIR__.'/../../docker/development/keycloak/import/petstore-realm.json';
+        $path = __DIR__.'/../../docker/keycloak/import/petstore-realm.json';
 
         $content = file_get_contents($path);
 

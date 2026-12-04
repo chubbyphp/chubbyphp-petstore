@@ -4,8 +4,9 @@ services:
     container_name: chubbyphp-petstore-php
     hostname: chubbyphp-petstore-php
     build:
-      dockerfile: ./docker/development/php/Dockerfile
+      dockerfile: ./docker/php/Dockerfile
       context: ./
+      target: dev
       args:
         USER_ID: ${USER_ID:-1000}
         GROUP_ID: ${GROUP_ID:-1000}
@@ -57,7 +58,7 @@ services:
     container_name: chubbyphp-petstore-php-fluentd
     hostname: chubbyphp-petstore-php-fluentd
     build:
-      dockerfile: ./docker/production/php-fluentd/Dockerfile
+      dockerfile: ./docker/php-fluentd/Dockerfile
       context: ./
     user: "${USER_ID:-1000}:${GROUP_ID:-1000}"
     environment:
@@ -84,7 +85,7 @@ services:
     ports:
       - '8080:8080'
     volumes:
-      - ./docker/development/keycloak/import:/opt/keycloak/data/import
+      - ./docker/keycloak/import:/opt/keycloak/data/import
   nginx:
     container_name: chubbyphp-petstore-nginx
     hostname: chubbyphp-petstore-nginx
@@ -98,7 +99,7 @@ services:
     ports:
       - '443:443'
     volumes:
-      - ./docker/development/nginx:/etc/nginx/templates
+      - ./docker/nginx:/etc/nginx/templates
       - ${PWD}/public:/app/public:ro
     depends_on:
       - php
