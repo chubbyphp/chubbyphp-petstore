@@ -1,11 +1,27 @@
 access_log /var/log/nginx/access.log;
 error_log /var/log/nginx/error.log;
 
+# the dns of the container network, filled in by the entrypoint of the nginx image (NGINX_ENTRYPOINT_LOCAL_RESOLVERS):
+# proxy_pass / fastcgi_pass with a variable resolves per request, so a recreated container (a new ip) gets reached
+# without a restart
+resolver ${NGINX_LOCAL_RESOLVERS} valid=10s ipv6=off;
+
 server {
     listen ${SERVER_PORT} default_server ssl http2;
 
     ssl_certificate /etc/nginx/templates/certificate;
     ssl_certificate_key /etc/nginx/templates/certificate_key;
+
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    proxy_http_version 1.1;
+
+    # a proxy_pass with a variable and without an uri passes the request uri unchanged
+    set $php_fpm_upstream ${PHP_FPM_SERVER_HOST}:${PHP_FPM_SERVER_PORT};
+    set $swagger_upstream http://${SWAGGER_SERVER_HOST}:${SWAGGER_SERVER_PORT};
 
     rewrite ^/$ /swagger redirect;
 
@@ -24,14 +40,7 @@ server {
     }
 
     location /swagger {
-        proxy_pass http://${SWAGGER_SERVER_HOST}:${SWAGGER_SERVER_PORT};
-
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-
-        proxy_http_version 1.1;
+        proxy_pass $swagger_upstream;
     }
 
     location ~ \.php {
@@ -41,7 +50,7 @@ server {
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
         fastcgi_param SCRIPT_NAME $fastcgi_script_name;
         fastcgi_index index.php;
-        fastcgi_pass ${PHP_FPM_SERVER_HOST}:${PHP_FPM_SERVER_PORT};
+        fastcgi_pass $php_fpm_upstream;
         fastcgi_read_timeout 600;
     }
 }
