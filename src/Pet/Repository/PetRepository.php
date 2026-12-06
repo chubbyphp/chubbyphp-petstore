@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Pet\Repository;
 
+use App\Core\Repository\UniqueConstraintViolationMapper;
 use App\Pet\Collection\PetCollection;
 use App\Pet\Model\Pet;
 use Chubbyphp\Api\Collection\CollectionInterface;
 use Chubbyphp\Api\Model\ModelInterface;
 use Chubbyphp\Api\Repository\RepositoryInterface;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityRepository;
 
@@ -104,6 +106,10 @@ final class PetRepository implements RepositoryInterface
 
     public function flush(): void
     {
-        $this->entityManager->flush();
+        try {
+            $this->entityManager->flush();
+        } catch (UniqueConstraintViolationException $e) {
+            throw UniqueConstraintViolationMapper::map($e, $this->entityManager->getClassMetadata(Pet::class));
+        }
     }
 }

@@ -6,17 +6,23 @@ namespace App\Tests\Unit\Pet\Repository;
 
 use App\Pet\Collection\PetCollection;
 use App\Pet\Model\Pet;
+use App\Pet\Orm\PetMapping;
 use App\Pet\Repository\PetRepository;
 use Chubbyphp\Api\Collection\CollectionInterface;
 use Chubbyphp\Api\Model\ModelInterface;
+use Chubbyphp\HttpException\HttpException;
+use Chubbyphp\Mock\MockMethod\WithException;
 use Chubbyphp\Mock\MockMethod\WithoutReturn;
 use Chubbyphp\Mock\MockMethod\WithReturn;
 use Chubbyphp\Mock\MockMethod\WithReturnSelf;
 use Chubbyphp\Mock\MockObjectBuilder;
+use Doctrine\DBAL\Driver\AbstractException;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\Query\Expr;
 use Doctrine\ORM\Query\Expr\Comparison;
@@ -233,5 +239,61 @@ final class PetRepositoryTest extends TestCase
 
         $repository = new PetRepository($entityManager);
         $repository->flush();
+    }
+
+    public function testFlushWithUniqueConstraintViolation(): void
+    {
+        $uniqueConstraintViolationException = new UniqueConstraintViolationException(
+            new class("SQLSTATE[23505]: Unique violation: 7 ERROR:  duplicate key value violates unique constraint\nDETAIL:  Key (tag)=(tag1) already exists.", '23505') extends AbstractException {},
+            null
+        );
+
+        $classMetadata = new ClassMetadata(Pet::class);
+        (new PetMapping())->configureMapping($classMetadata);
+
+        $builder = new MockObjectBuilder();
+
+        /** @var EntityManager $entityManager */
+        $entityManager = $builder->create(EntityManager::class, [
+            new WithException('flush', [], $uniqueConstraintViolationException),
+            new WithReturn('getClassMetadata', [Pet::class], $classMetadata),
+        ]);
+
+        $repository = new PetRepository($entityManager);
+
+        try {
+            $repository->flush();
+
+            self::fail('Expected exception');
+        } catch (HttpException $e) {
+            self::assertSame(422, $e->getStatus());
+            self::assertSame($uniqueConstraintViolationException, $e->getPrevious());
+            self::assertSame(
+                [['name' => 'tag', 'reason' => 'The value "tag1" is already used']],
+                $e->jsonSerialize()['invalidParameters']
+            );
+        }
+    }
+
+    public function testFlushWithOtherException(): void
+    {
+        $exception = new \RuntimeException('other');
+
+        $builder = new MockObjectBuilder();
+
+        /** @var EntityManager $entityManager */
+        $entityManager = $builder->create(EntityManager::class, [
+            new WithException('flush', [], $exception),
+        ]);
+
+        $repository = new PetRepository($entityManager);
+
+        try {
+            $repository->flush();
+
+            self::fail('Expected exception');
+        } catch (\RuntimeException $e) {
+            self::assertSame($exception, $e);
+        }
     }
 }

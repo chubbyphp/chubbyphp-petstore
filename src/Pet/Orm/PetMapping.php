@@ -26,7 +26,8 @@ final class PetMapping implements ClassMapMappingInterface
         $builder->addField('createdAt', Types::DATETIME_IMMUTABLE);
         $builder->addField('updatedAt', Types::DATETIME_IMMUTABLE, ['nullable' => true]);
         $builder->addField('name', Types::STRING);
-        $builder->addField('tag', Types::STRING, ['nullable' => true]);
+        // nullable, so multiple pets without a tag are allowed
+        $builder->addField('tag', Types::STRING, ['nullable' => true, 'unique' => true]);
         $builder->createOneToMany('vaccinations', Vaccination::class)
             ->mappedBy('pet')
             ->cascadeAll()

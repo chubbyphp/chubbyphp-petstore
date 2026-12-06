@@ -146,13 +146,45 @@ final class PetCrudRequestHandlerTest extends AbstractIntegrationTestCase
 
     public function testCreate(): void
     {
-        $pet = $this->create();
+        $tag = self::createTag();
+
+        $pet = $this->create($tag);
 
         $this::assertPet(
             $pet,
-            ['name' => 'Kathy', 'tag' => '134.456.789', 'vaccinations' => [['name' => 'Rabies']]],
+            ['name' => 'Kathy', 'tag' => $tag, 'vaccinations' => [['name' => 'Rabies']]],
             false
         );
+    }
+
+    public function testCreateWithDuplicateTag(): void
+    {
+        $tag = self::createTag();
+
+        $this->create($tag);
+
+        $response = $this->createRequest($tag);
+
+        self::assertSame(422, $response['status']['code'], $response['body'] ?? '');
+
+        self::assertSame('application/problem+json', $response['headers']['content-type'][0]);
+
+        $apiProblem = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+
+        self::assertEquals([
+            'type' => 'https://datatracker.ietf.org/doc/html/rfc4918#section-11.2',
+            'status' => 422,
+            'title' => 'Unprocessable Entity',
+            'detail' => null,
+            'instance' => null,
+            'invalidParameters' => [
+                [
+                    'name' => 'tag',
+                    'reason' => \sprintf('The value "%s" is already used', $tag),
+                ],
+            ],
+            '_type' => 'apiProblem',
+        ], $apiProblem);
     }
 
     public function testListWithUnsupportedAccept(): void
@@ -267,7 +299,7 @@ final class PetCrudRequestHandlerTest extends AbstractIntegrationTestCase
             if ($item['id'] === $pet['id']) {
                 $this::assertPet(
                     $item,
-                    ['name' => 'Kathy', 'tag' => '134.456.789', 'vaccinations' => [['name' => 'Rabies']]],
+                    ['name' => 'Kathy', 'tag' => $pet['tag'], 'vaccinations' => [['name' => 'Rabies']]],
                     false
                 );
                 $found = true;
@@ -357,7 +389,7 @@ final class PetCrudRequestHandlerTest extends AbstractIntegrationTestCase
 
         $this::assertPet(
             $pet,
-            ['name' => 'Kathy', 'tag' => '134.456.789', 'vaccinations' => [['name' => 'Rabies']]],
+            ['name' => 'Kathy', 'tag' => $existingPet['tag'], 'vaccinations' => [['name' => 'Rabies']]],
             false
         );
     }
@@ -510,7 +542,7 @@ final class PetCrudRequestHandlerTest extends AbstractIntegrationTestCase
 
         $this::assertPet(
             $pet,
-            ['name' => 'Kathy', 'tag' => '134.456.789', 'vaccinations' => [['name' => 'Rabies']]],
+            ['name' => 'Kathy', 'tag' => $existingPet['tag'], 'vaccinations' => [['name' => 'Rabies']]],
             true
         );
     }
@@ -598,18 +630,9 @@ final class PetCrudRequestHandlerTest extends AbstractIntegrationTestCase
         self::assertSame(204, $response['status']['code'], $response['body'] ?? '');
     }
 
-    private function create(): array
+    private function create(?string $tag = null): array
     {
-        $response = $this->httpRequest(
-            'POST',
-            '/api/pets',
-            [
-                'Authorization' => AuthHelper::getAuthorizationHeader(),
-                'Accept' => 'application/json',
-                'Content-Type' => 'application/json',
-            ],
-            json_encode(['name' => 'Kathy', 'tag' => '134.456.789', 'vaccinations' => [['name' => 'Rabies']]])
-        );
+        $response = $this->createRequest($tag ?? self::createTag());
 
         self::assertSame(201, $response['status']['code'], $response['body'] ?? '');
 
@@ -620,6 +643,25 @@ final class PetCrudRequestHandlerTest extends AbstractIntegrationTestCase
         self::assertIsArray($pet);
 
         return $pet;
+    }
+
+    private function createRequest(string $tag): array
+    {
+        return $this->httpRequest(
+            'POST',
+            '/api/pets',
+            [
+                'Authorization' => AuthHelper::getAuthorizationHeader(),
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ],
+            json_encode(['name' => 'Kathy', 'tag' => $tag, 'vaccinations' => [['name' => 'Rabies']]])
+        );
+    }
+
+    private static function createTag(): string
+    {
+        return bin2hex(random_bytes(8));
     }
 
     private static function assertPet(array $pet, array $expectedPet, bool $updated): void
