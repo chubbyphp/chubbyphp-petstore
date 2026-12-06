@@ -52,8 +52,9 @@ services:
       - mongo
     extra_hosts:
       - 'host.docker.internal:host-gateway'
+    # on the loopback interface only (every port): the credentials of this file are known, for development only
     ports:
-      - '9003:9003'
+      - '127.0.0.1:9003:9003'
   php-fluentd:
     container_name: chubbyphp-petstore-php-fluentd
     hostname: chubbyphp-petstore-php-fluentd
@@ -79,7 +80,7 @@ services:
       MONGO_INITDB_ROOT_USERNAME: petstore
       MONGO_INITDB_ROOT_PASSWORD: 4aAUfBjDACcdZxNwJgJ6
     ports:
-      - '27017:27017'
+      - '127.0.0.1:27017:27017'
     volumes:
       - mongo:/data/db
   keycloak:
@@ -94,7 +95,7 @@ services:
       # gets requested from: add "127.0.0.1 keycloak" to /etc/hosts on the host to request tokens from there
       KC_HOSTNAME: 'http://keycloak:8080'
     ports:
-      - '8080:8080'
+      - '127.0.0.1:8080:8080'
     volumes:
       - ./docker/keycloak/import:/opt/keycloak/data/import
   nginx:
@@ -110,7 +111,7 @@ services:
       SWAGGER_SERVER_HOST: 'swagger-ui'
       SWAGGER_SERVER_PORT: '8080'
     ports:
-      - '443:443'
+      - '127.0.0.1:443:443'
     volumes:
       - ./docker/nginx:/etc/nginx/templates
       - ${PWD}/public:/app/public:ro
@@ -126,7 +127,7 @@ services:
       OPENSEARCH_INITIAL_ADMIN_PASSWORD: '98T722Eqw99oqFCSJCnB'
       discovery.type: 'single-node'
     ports:
-      - 9200:9200
+      - '127.0.0.1:9200:9200'
     ulimits:
       memlock:
         soft: -1
@@ -147,7 +148,7 @@ services:
     environment:
       OPENSEARCH_HOSTS: '["https://opensearch:9200"]'
     ports:
-      - 5601:5601
+      - '127.0.0.1:5601:5601'
   swagger-ui:
     container_name: chubbyphp-petstore-swagger-ui
     hostname: chubbyphp-petstore-swagger-ui
