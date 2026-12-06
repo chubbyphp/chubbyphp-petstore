@@ -47,6 +47,7 @@ final class PetMappingTest extends TestCase
             ]]),
             new WithoutReturn('mapField', [[
                 'nullable' => true,
+                'unique' => true,
                 'fieldName' => 'tag',
                 'type' => 'string',
             ]]),
