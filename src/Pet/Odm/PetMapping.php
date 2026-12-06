@@ -20,6 +20,8 @@ final class PetMapping implements ClassMapMappingInterface
     {
         $metadata->setCollection('pet');
         $metadata->addIndex(['name' => 'text']);
+        // partial, so multiple pets without a tag (null) are allowed
+        $metadata->addIndex(['tag' => 1], ['unique' => true, 'partialFilterExpression' => ['tag' => ['$type' => 'string']]]);
         $metadata->mapField(['name' => 'id', 'id' => true, 'strategy' => 'none']);
         $metadata->mapField(['name' => 'createdAt', 'type' => Type::DATE]);
         $metadata->mapField(['name' => 'updatedAt', 'type' => Type::DATE, 'nullable' => true]);

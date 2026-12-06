@@ -30,6 +30,10 @@ final class PetMappingTest extends TestCase
         $classMetadata = $builder->create(MongodbODMClassMetadata::class, [
             new WithoutReturn('setCollection', ['pet']),
             new WithoutReturn('addIndex', [['name' => 'text'], []]),
+            new WithoutReturn('addIndex', [
+                ['tag' => 1],
+                ['unique' => true, 'partialFilterExpression' => ['tag' => ['$type' => 'string']]],
+            ]),
             new WithReturn(
                 'mapField',
                 [['name' => 'id', 'id' => true, 'strategy' => 'none']],

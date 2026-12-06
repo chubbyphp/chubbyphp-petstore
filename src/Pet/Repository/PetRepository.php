@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Pet\Repository;
 
+use App\Core\Repository\DuplicateKeyMapper;
 use App\Pet\Collection\PetCollection;
 use App\Pet\Model\Pet;
 use Chubbyphp\Api\Collection\CollectionInterface;
@@ -12,6 +13,7 @@ use Chubbyphp\Api\Repository\RepositoryInterface;
 use Doctrine\ODM\MongoDB\DocumentManager;
 use Doctrine\ODM\MongoDB\Iterator\Iterator;
 use Doctrine\ODM\MongoDB\Repository\DocumentRepository;
+use MongoDB\Driver\Exception\ServerException;
 
 final class PetRepository implements RepositoryInterface
 {
@@ -108,6 +110,14 @@ final class PetRepository implements RepositoryInterface
 
     public function flush(): void
     {
-        $this->documentManager->flush();
+        try {
+            $this->documentManager->flush();
+        } catch (ServerException $e) {
+            if (!DuplicateKeyMapper::isDuplicateKey($e)) {
+                throw $e;
+            }
+
+            throw DuplicateKeyMapper::map($e, $this->documentManager->getClassMetadata(Pet::class));
+        }
     }
 }

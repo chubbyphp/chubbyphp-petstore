@@ -17,17 +17,22 @@ namespace Doctrine\ODM\MongoDB\Query {
 namespace App\Tests\Unit\Pet\Repository {
     use App\Pet\Collection\PetCollection;
     use App\Pet\Model\Pet;
+    use App\Pet\Odm\PetMapping;
     use App\Pet\Repository\PetRepository;
     use Chubbyphp\Api\Collection\CollectionInterface;
     use Chubbyphp\Api\Model\ModelInterface;
+    use Chubbyphp\HttpException\HttpException;
+    use Chubbyphp\Mock\MockMethod\WithException;
     use Chubbyphp\Mock\MockMethod\WithoutReturn;
     use Chubbyphp\Mock\MockMethod\WithReturn;
     use Chubbyphp\Mock\MockMethod\WithReturnSelf;
     use Chubbyphp\Mock\MockObjectBuilder;
     use Doctrine\ODM\MongoDB\DocumentManager;
     use Doctrine\ODM\MongoDB\Iterator\IterableResult;
+    use Doctrine\ODM\MongoDB\Mapping\ClassMetadata;
     use Doctrine\ODM\MongoDB\Query\Builder as QueryBuilder;
     use Doctrine\ODM\MongoDB\Repository\DocumentRepository;
+    use MongoDB\Driver\Exception\BulkWriteException;
     use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
     use PHPUnit\Framework\TestCase;
 
@@ -240,6 +245,83 @@ namespace App\Tests\Unit\Pet\Repository {
 
             $repository = new PetRepository($documentManager);
             $repository->flush();
+        }
+
+        public function testFlushWithDuplicateKey(): void
+        {
+            $bulkWriteException = new BulkWriteException(
+                'E11000 duplicate key error collection: petstore.pet index: tag_1 dup key: { tag: "tag1" }'
+            );
+
+            $classMetadata = new ClassMetadata(Pet::class);
+            (new PetMapping())->configureMapping($classMetadata);
+
+            $builder = new MockObjectBuilder();
+
+            /** @var DocumentManager $documentManager */
+            $documentManager = $builder->create(DocumentManager::class, [
+                new WithException('flush', [[]], $bulkWriteException),
+                new WithReturn('getClassMetadata', [Pet::class], $classMetadata),
+            ]);
+
+            $repository = new PetRepository($documentManager);
+
+            try {
+                $repository->flush();
+
+                self::fail('Expected exception');
+            } catch (HttpException $e) {
+                self::assertSame(422, $e->getStatus());
+                self::assertSame($bulkWriteException, $e->getPrevious());
+                self::assertSame(
+                    [['name' => 'tag', 'reason' => 'The value "tag1" is already used']],
+                    $e->jsonSerialize()['invalidParameters']
+                );
+            }
+        }
+
+        public function testFlushWithOtherServerException(): void
+        {
+            $bulkWriteException = new BulkWriteException('other', 1);
+
+            $builder = new MockObjectBuilder();
+
+            /** @var DocumentManager $documentManager */
+            $documentManager = $builder->create(DocumentManager::class, [
+                new WithException('flush', [[]], $bulkWriteException),
+            ]);
+
+            $repository = new PetRepository($documentManager);
+
+            try {
+                $repository->flush();
+
+                self::fail('Expected exception');
+            } catch (BulkWriteException $e) {
+                self::assertSame($bulkWriteException, $e);
+            }
+        }
+
+        public function testFlushWithOtherException(): void
+        {
+            $exception = new \RuntimeException('other');
+
+            $builder = new MockObjectBuilder();
+
+            /** @var DocumentManager $documentManager */
+            $documentManager = $builder->create(DocumentManager::class, [
+                new WithException('flush', [[]], $exception),
+            ]);
+
+            $repository = new PetRepository($documentManager);
+
+            try {
+                $repository->flush();
+
+                self::fail('Expected exception');
+            } catch (\RuntimeException $e) {
+                self::assertSame($exception, $e);
+            }
         }
     }
 }
