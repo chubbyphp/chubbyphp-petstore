@@ -102,6 +102,8 @@ services:
     hostname: chubbyphp-petstore-nginx
     image: nginx:1
     environment:
+      # the resolver of the container network into NGINX_LOCAL_RESOLVERS (see docker/nginx/nginx.conf.template)
+      NGINX_ENTRYPOINT_LOCAL_RESOLVERS: '1'
       SERVER_PORT: '443'
       PHP_FPM_SERVER_HOST: 'php'
       PHP_FPM_SERVER_PORT: '9000'
