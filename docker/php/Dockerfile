@@ -68,6 +68,10 @@ RUN dnf install -y --nobest \
     vim \
     zsh
 
+# php85-php-devel requires php-nikic-php-parser5 (epel), which pulls in the distro php8.4-cli and with it a
+# /usr/bin/php that replaces the php85 symlink of the base stage
+RUN ln -sf /usr/bin/php85 /usr/bin/php
+
 RUN rm /etc/opt/remi/php85/php.d/15-xdebug.ini \
     && rm /etc/opt/remi/php85/php.d/40-pcov.ini
 
