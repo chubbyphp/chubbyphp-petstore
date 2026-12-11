@@ -151,4 +151,4 @@ WORKDIR /app
 
 RUN composer install --no-dev --optimize-autoloader
 
-CMD /opt/remi/php85/root/usr/sbin/php-fpm -c /etc/opt/remi/php85/php-fpm.conf -F
+CMD /opt/remi/php85/root/usr/sbin/php-fpm -F -y /etc/opt/remi/php85/php-fpm.conf
