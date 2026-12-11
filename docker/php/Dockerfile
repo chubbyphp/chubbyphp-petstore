@@ -2,7 +2,7 @@ ARG USER_ID=1000
 ARG GROUP_ID=1000
 
 # base: os, user, php, composer
-FROM rockylinux/rockylinux:10.0 AS base
+FROM rockylinux/rockylinux:10 AS base
 
 SHELL ["/bin/bash", "-c"]
 
