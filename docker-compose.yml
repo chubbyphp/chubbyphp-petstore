@@ -21,32 +21,32 @@ services:
       # claude: keep .claude.json within the mounted ~/.claude instead of ~/.claude.json
       CLAUDE_CONFIG_DIR: /home/php/.claude
     volumes:
-      - ${PWD}:/app
+      - .:/app
       - $SSH_AUTH_SOCK:/ssh-agent
       # bash
-      - ${PWD}/.home/.bash_docker:/home/php/.bash_docker
-      - ${PWD}/.home/.bash_history:/home/php/.bash_history
+      - ./.home/.bash_docker:/home/php/.bash_docker
+      - ./.home/.bash_history:/home/php/.bash_history
       # zsh
-      - ${PWD}/.home/.zsh_docker:/home/php/.zsh_docker
-      - ${PWD}/.home/.zsh_history:/home/php/.zsh_history
+      - ./.home/.zsh_docker:/home/php/.zsh_docker
+      - ./.home/.zsh_history:/home/php/.zsh_history
       # git
       - ~/.gitconfig:/home/php/.gitconfig
       - ~/.gitignore:/home/php/.gitignore
       # ssh
       - ~/.ssh/github.pub:/home/node/.ssh/github.pub
       # antigravity - coding agent (shares ~/.gemini with gemini, see below)
-      - ${PWD}/.home/.config/antigravity:/home/php/.config/antigravity
+      - ./.home/.config/antigravity:/home/php/.config/antigravity
       # claude - coding agent
-      - ${PWD}/.home/.claude:/home/php/.claude
+      - ./.home/.claude:/home/php/.claude
       # codex - coding agent
-      - ${PWD}/.home/.codex:/home/php/.codex
+      - ./.home/.codex:/home/php/.codex
       # gemini - coding agent (incl. antigravity: ~/.gemini/antigravity-cli, ~/.gemini/config)
-      - ${PWD}/.home/.gemini:/home/php/.gemini
+      - ./.home/.gemini:/home/php/.gemini
       # opencode - coding agent
-      - ${PWD}/.home/.config/opencode:/home/php/.config/opencode
-      - ${PWD}/.home/.local/share/opencode:/home/php/.local/share/opencode
+      - ./.home/.config/opencode:/home/php/.config/opencode
+      - ./.home/.local/share/opencode:/home/php/.local/share/opencode
       # pi - coding agent
-      - ${PWD}/.home/.pi/agent:/home/php/.pi/agent
+      - ./.home/.pi/agent:/home/php/.pi/agent
     depends_on:
       - keycloak
       - mongo
@@ -69,7 +69,7 @@ services:
       OPENSEARCH_PASSWORD: '98T722Eqw99oqFCSJCnB'
       OPENSEARCH_SSL_VERIFY: 'false'
     volumes:
-      - ${PWD}/var/log:/app/var/log
+      - ./var/log:/app/var/log
     depends_on:
       - opensearch
   mongo:
@@ -114,7 +114,7 @@ services:
       - '127.0.0.1:443:443'
     volumes:
       - ./docker/nginx:/etc/nginx/templates
-      - ${PWD}/public:/app/public:ro
+      - ./public:/app/public:ro
     depends_on:
       - php
       - swagger-ui
