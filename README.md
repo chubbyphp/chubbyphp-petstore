@@ -57,8 +57,9 @@ export GROUP_ID=$(id -g)
 
 Creates every file and directory which gets mounted into the php container without overwriting existing ones:
 
- * shell rc/history, git, ssh and npm files within the host home (`~`)
- * coding agent directories within `.home` (within this repository, git-ignored), seeded with default settings
+ * git, ssh and npm files within the host home (`~`)
+ * shell rc/history files within `.home` (within this repository, git-ignored)
+ * coding agent directories within `.home`, seeded with default settings
 
 Adjust the seeded settings files afterwards to your liking, they stay on the host and get mounted.
 
