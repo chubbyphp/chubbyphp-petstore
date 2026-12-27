@@ -32,7 +32,7 @@ services:
       - '127.0.0.1:443:443'
     volumes:
       - ./docker/nginx:/etc/nginx/templates
-      - ${PWD}:/app:ro
+      - .:/app:ro
     depends_on:
       - php
       - swagger-ui
