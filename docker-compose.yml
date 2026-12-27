@@ -24,11 +24,11 @@ services:
       - ${PWD}:/app
       - $SSH_AUTH_SOCK:/ssh-agent
       # bash
-      - ~/.bash_docker:/home/php/.bash_docker
-      - ~/.bash_history:/home/php/.bash_history
+      - ${PWD}/.home/.bash_docker:/home/php/.bash_docker
+      - ${PWD}/.home/.bash_history:/home/php/.bash_history
       # zsh
-      - ~/.zsh_docker:/home/php/.zsh_docker
-      - ~/.zsh_history:/home/php/.zsh_history
+      - ${PWD}/.home/.zsh_docker:/home/php/.zsh_docker
+      - ${PWD}/.home/.zsh_history:/home/php/.zsh_history
       # git
       - ~/.gitconfig:/home/php/.gitconfig
       - ~/.gitignore:/home/php/.gitignore
